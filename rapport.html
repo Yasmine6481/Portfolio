@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapport – Plateforme StadiumCompany</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1e4fa3;--green:#2e8b57;--yellow:#f2c811;--ink:#0f172a;--sub:#475569}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15.5px/1.6 Inter,Arial,sans-serif;color:var(--ink);background:#f7f9fc}
+header{padding:28px max(5vw,16px) 20px;background:linear-gradient(135deg,#1e4fa3,#2e8b57);color:#fff;border-bottom:5px solid var(--yellow)}
+header h1{margin:0 0 6px;font-size:clamp(22px,3.4vw,32px);line-height:1.15;font-weight:800}
+header p{margin:0;opacity:.92}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px max(5vw,16px);background:#fff;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:2}
+nav a{font-size:13px;font-weight:600;color:#14305f;background:#eef3fb;border-radius:50px;padding:6px 12px;text-decoration:none}
+nav a:hover{background:var(--yellow)}
+main{max-width:900px;margin:0 auto;padding:24px max(4vw,16px) 60px}
+main h1{font-size:24px;margin:44px 0 14px;padding-bottom:8px;border-bottom:3px solid;border-image:linear-gradient(90deg,#1e4fa3,#2e8b57,#f2c811) 1;color:var(--blue)}
+main h2{font-size:18px;margin:28px 0 10px;color:var(--green)}
+main p{margin:0 0 14px;color:var(--sub)}
+main p strong{color:var(--ink)}
+main img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #e2e8f0;box-shadow:0 6px 18px rgba(0,0,0,.06);margin:18px 0 8px;background:#fff}
+html{scroll-padding-top:70px}
+</style></head><body>
+<header><h1>Captures d'écran – TP Plateforme 1 StadiumCompany</h1><p>Yasmine Oudjial · BTS SIO SISR · Épreuve E6, réalisation n°1</p></header>
+<nav><a href="#partie-1-heimdall-le-pare-feu-pfsense">Partie 1 – Heimdall : le pare-feu pfSense</a><a href="#partie-2-hermes-le-premier-contrôleur-de-domaine">Partie 2 – Hermes : le premier contrôleur de domaine</a><a href="#partie-3-neptune1-contrôleur-de-domaine-supplémentaire">Partie 3 – Neptune1 : contrôleur de domaine supplémentaire</a><a href="#partie-4-neptune2-troisième-contrôleur-de-domaine">Partie 4 – Neptune2 : troisième contrôleur de domaine</a><a href="#partie-5-ares-le-dns-secondaire">Partie 5 – Ares : le DNS secondaire</a><a href="#partie-6-kratos1-et-kratos2-le-dhcp">Partie 6 – Kratos1 et Kratos2 : le DHCP</a><a href="#partie-7-incident-panne-et-reconstruction-de-kratos1">Partie 7 – Incident : panne et reconstruction de Kratos1</a><a href="#partie-8-la-pki-acr-et-acs">Partie 8 – La PKI : ACR et ACS</a></nav>
+<main><p>Les captures suivent l'ordre du TP, machine par machine et étape par
+étape. Chaque capture est numérotée et expliquée juste en dessous.
+Domaine : stadiumcompany.local ; mots de passe utilisés :
+Bts2024@ et Azerty1.</p>
+<h1 id="partie-1-heimdall-le-pare-feu-pfsense">Partie 1 – Heimdall : le
+pare-feu pfSense</h1>
+<h2 id="installation-de-pfsense">1.1 Installation de pfSense</h2>
+<p><img src="rapport/cap/c001.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 1 –</strong> Réinstallation de pfSense depuis l'ISO.
+On choisit le schéma de partition du disque ; le choix proposé par
+défaut convient pour une VM.</p>
+<p><img src="rapport/cap/c002.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 2 –</strong> Confirmation de l'écriture sur le disque
+(Commit). Tout le contenu du disque virtuel est effacé et pfSense
+s'installe.</p>
+<h2 id="premier-démarrage-et-ajout-des-cartes-réseau">1.2 Premier
+démarrage et ajout des cartes réseau</h2>
+<p><img src="rapport/cap/c003.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 3 –</strong> Premier démarrage : pfSense ne voit
+qu'une seule carte réseau (em0) et demande si des VLAN doivent être
+créés. La VM n'avait pas encore toutes ses cartes.</p>
+<p><img src="rapport/cap/c004.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 4 –</strong> « y » a été répondu par erreur à la
+question des VLAN. Il faut appuyer sur Entrée sans rien taper : les
+réseaux sont séparés par des segments VMware, pas par des VLAN.</p>
+<p><img src="rapport/cap/c005.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 5 –</strong> La console confirme que em0 reçoit une
+adresse WAN (192.168.27.139) par le réseau NAT de VMware. Il manque
+encore les 4 cartes internes.</p>
+<p><img src="rapport/cap/c006.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 6 –</strong> Dans VMware, chaque carte réseau interne
+est reliée à un segment LAN : Lan_serveur, Lan_equipe, Lan_wifi ou
+Lan_DMZ. Chaque segment joue le rôle d'un VLAN.</p>
+<p><img src="rapport/cap/c007.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 7 –</strong> Paramètres de la VM Heimdall &gt;
+Ajouter… : l'assistant Ajouter du matériel permet d'ajouter une carte
+réseau.</p>
+<p><img src="rapport/cap/c008.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 8 –</strong> La nouvelle carte est connectée au
+segment LAN Lan_serveur. Elle deviendra l'interface ADMIN de
+pfSense.</p>
+<p><img src="rapport/cap/c009.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 9 –</strong> Heimdall dispose maintenant de 5 cartes
+réseau : la première en NAT (Internet) et 4 sur les segments LAN.</p>
+<h2 id="attribution-des-interfaces-dans-la-console">1.3 Attribution des
+interfaces dans la console</h2>
+<p><img src="rapport/cap/c010.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 10 –</strong> Au redémarrage, pfSense détecte em0 à
+em4. On répond « n » aux VLAN puis on attribue em0 au WAN.</p>
+<p><img src="rapport/cap/c011.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 11 –</strong> em1 est attribuée au LAN (le futur
+réseau ADMIN), puis on attribue les interfaces optionnelles OPT1, OPT2
+et OPT3.</p>
+<p><img src="rapport/cap/c012.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 12 –</strong> Récapitulatif avant validation : WAN
+em0, LAN em1, OPT1 em2, OPT2 em3, OPT3 em4. On confirme avec « y ».</p>
+<p><img src="rapport/cap/c013.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 13 –</strong> Menu principal de la console pfSense.
+Le LAN est encore en 192.168.1.1 : l'adressage définitif se fait ensuite
+dans l'interface web.</p>
+<h2 id="assistant-de-configuration-web">1.4 Assistant de configuration
+web</h2>
+<p><img src="rapport/cap/c014.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 14 –</strong> Depuis Hermes, le ping vers 172.20.1.1
+répond : le poste d'administration communique avec pfSense.</p>
+<p><img src="rapport/cap/c015.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 15 –</strong> Page de connexion de l'interface web de
+pfSense, ouverte dans Edge sur Hermes à l'adresse
+https://172.20.1.1.</p>
+<p><img src="rapport/cap/c016.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 16 –</strong> Assistant de configuration initiale de
+pfSense, écran d'accueil.</p>
+<p><img src="rapport/cap/c017.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 17 –</strong> L'assistant demande le serveur de temps
+et le fuseau horaire ; on peut garder le serveur proposé.</p>
+<p><img src="rapport/cap/c018.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 18 –</strong> Sur le WAN, les cases « Block RFC1918 »
+et « Block bogon » sont décochées. Le WAN est lui-même dans un réseau
+privé (192.168.x.x) derrière VMware : sans ça, le trafic serait
+bloqué.</p>
+<p><img src="rapport/cap/c019.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 19 –</strong> Adresse de l'interface LAN (ADMIN) :
+172.20.1.1 avec un masque /24 (255.255.255.0).</p>
+<p><img src="rapport/cap/c020.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 20 –</strong> Rechargement de la configuration pour
+appliquer les choix de l'assistant.</p>
+<p><img src="rapport/cap/c021.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 21 –</strong> Fin de l'assistant : pfSense est
+configuré.</p>
+<h2 id="renommage-et-adressage-des-interfaces">1.5 Renommage et
+adressage des interfaces</h2>
+<p><img src="rapport/cap/c022.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 22 –</strong> Interfaces &gt; Interface Assignments :
+les 5 cartes sont bien attribuées (WAN, LAN, OPT1, OPT2, OPT3).</p>
+<p><img src="rapport/cap/c023.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 23 –</strong> Configuration de l'interface LAN (em1),
+qui sera renommée ADMIN.</p>
+<p><img src="rapport/cap/c024.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 24 –</strong> L'interface OPT1 est activée et
+renommée EQUIPES, avec une adresse IPv4 statique.</p>
+<p><img src="rapport/cap/c025.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 25 –</strong> Adresse 172.20.2.1 saisie avec un
+masque /32 par erreur. Il faut /24, sinon le réseau ne contient qu'une
+seule adresse.</p>
+<p><img src="rapport/cap/c026.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 26 –</strong> Résultat : les interfaces s'appellent
+ADMIN, EQUIPES, WIFI et DMZ, chacune avec sa passerelle en .1.</p>
+<h2 id="réglages-généraux-nom-domaine-dns">1.6 Réglages généraux (nom,
+domaine, DNS)</h2>
+<p><img src="rapport/cap/c027.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 27 –</strong> Tableau de bord de pfSense : le
+pare-feu s'appelle maintenant heimdall.stadiumcompany.local.</p>
+<p><img src="rapport/cap/c028.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 28 –</strong> System &gt; General Setup : serveurs
+DNS de pfSense, au départ 8.8.8.8 et 1.1.1.1.</p>
+<p><img src="rapport/cap/c029.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 29 –</strong> Les serveurs DNS sont remplacés par
+172.20.1.2 (Hermes) puis 8.8.8.8, pour que pfSense résolve aussi les
+noms internes du domaine.</p>
+<h2 id="dépannage-de-pfsense">1.7 Dépannage de pfSense</h2>
+<p><img src="rapport/cap/c030.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 30 –</strong> Mot de passe de la console oublié :
+connexion refusée. Solution retenue : réinstaller pfSense. La console
+propose aussi l'option 3 pour réinitialiser le mot de passe web.</p>
+<p><img src="rapport/cap/c031.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 31 –</strong> Interface web bloquée au chargement :
+depuis la console, l'option 16 (Restart PHP-FPM) puis l'option 11
+(Restart webConfigurator) relancent le site d'administration.</p>
+<h1 id="partie-2-hermes-le-premier-contrôleur-de-domaine">Partie 2 –
+Hermes : le premier contrôleur de domaine</h1>
+<h2 id="rôle-services-de-domaine-active-directory">2.1 Rôle Services de
+domaine Active Directory</h2>
+<p><img src="rapport/cap/c032.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 32 –</strong> Erreur à éviter : Hermes a d'abord
+essayé de rejoindre « stadiumcompagny.local » (faute de frappe). Hermes
+ne doit pas rejoindre un domaine : c'est lui qui le crée en étant
+promu.</p>
+<p><img src="rapport/cap/c033.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 33 –</strong> Assistant Ajouter des rôles et
+fonctionnalités, écran Rôles de serveurs. On cherche le rôle Active
+Directory.</p>
+<p><img src="rapport/cap/c034.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 34 –</strong> En français, le rôle AD DS s'appelle «
+Services de domaine Active Directory ». On le coche avec Serveur DNS,
+puis on promeut Hermes en créant la forêt stadiumcompany.local.</p>
+<h2 id="profil-réseau-du-contrôleur">2.2 Profil réseau du
+contrôleur</h2>
+<p><img src="rapport/cap/c035.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 35 –</strong> Serveur local d'Hermes après la
+promotion : domaine stadiumcompany.local, mais pare-feu en profil «
+Public ». C'est un bug connu de Windows Server 2025, qui bloque les
+échanges entre serveurs.</p>
+<p><img src="rapport/cap/c036.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 36 –</strong> Premier essai pour corriger le profil :
+relancer le service de détection du réseau (NlaSvc).</p>
+<p><img src="rapport/cap/c037.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 37 –</strong> Erreur sans gravité : le chemin d'une
+capture d'écran a été collé dans le Terminal (le clic droit colle).
+Touche Échap pour effacer.</p>
+<p><img src="rapport/cap/c038.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 38 –</strong> Get-NetConnectionProfile confirme que
+la carte est en profil Public.</p>
+<p><img src="rapport/cap/c039.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 39 –</strong> Après Restart-NetAdapter -Name
+"Ethernet0", le profil passe en DomainAuthenticated. Cette commande est
+à refaire après chaque redémarrage d'Hermes.</p>
+<h2 id="configuration-du-dns">2.3 Configuration du DNS</h2>
+<p><img src="rapport/cap/c040.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 40 –</strong> Zones de recherche inversée (adresse IP
+vers nom) pour les 4 réseaux 172.20.1 à 172.20.4. La zone 0.20.172 a été
+créée par erreur et sera supprimée.</p>
+<p><img src="rapport/cap/c041.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 41 –</strong> ipconfig /registerdns : Hermes
+réenregistre son propre nom dans le DNS.</p>
+<p><img src="rapport/cap/c042.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 42 –</strong> Propriétés du serveur DNS, onglet
+Redirecteurs : 8.8.8.8 (Google). Hermes transmet à Internet les noms
+qu'il ne connaît pas.</p>
+<p><img src="rapport/cap/c043.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 43 –</strong> Les redirecteurs 8.8.8.8 et 1.1.1.1
+sont validés (OK) : Hermes peut résoudre les noms Internet.</p>
+<p><img src="rapport/cap/c044.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 44 –</strong> Zones de recherche directes : la zone
+stadiumcompagny.local, née de l'ancienne faute de frappe, est en trop et
+sera supprimée.</p>
+<p><img src="rapport/cap/c045.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 45 –</strong> Clic droit sur la zone
+stadiumcompany.local pour y ajouter des enregistrements.</p>
+<p><img src="rapport/cap/c046.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 46 –</strong> Création d'un enregistrement d'hôte (A)
+: un nom associé à une adresse IP.</p>
+<p><img src="rapport/cap/c047.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 47 –</strong> Enregistrements A créés pour les futurs
+serveurs du TP : heimdall, ocs, glpi, nagiosxi, acr, xmail, ha1, ha2,
+haproxy, www.</p>
+<p><img src="rapport/cap/c048.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 48 –</strong> Création de l'enregistrement de
+messagerie (MX) avec la priorité 10 : il indique quel serveur reçoit les
+mails du domaine.</p>
+<p><img src="rapport/cap/c049.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 49 –</strong> Zone stadiumcompany.local complète,
+avec l'enregistrement MX qui pointe vers xmail.stadiumcompany.local.</p>
+<h2 id="synchronisation-de-lheure-ntp">2.4 Synchronisation de l'heure
+(NTP)</h2>
+<p><img src="rapport/cap/c050.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 50 –</strong> Configuration de l'heure : la commande
+w32tm est refusée à cause d'un espace après « manualpeerlist: ».</p>
+<p><img src="rapport/cap/c051.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 51 –</strong> Commande corrigée : Hermes prend
+l'heure sur les serveurs français 0.fr.pool.ntp.org et
+1.fr.pool.ntp.org. Il devient la référence d'heure du domaine.</p>
+<p><img src="rapport/cap/c052.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 52 –</strong> w32tm /query /status confirme la
+synchronisation sur 0.fr.pool.ntp.org. Une heure juste est indispensable
+: au-delà de 5 minutes d'écart, Kerberos refuse les connexions.</p>
+<h2 id="unités-dorganisation">2.5 Unités d'organisation</h2>
+<p><img src="rapport/cap/c053.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 53 –</strong> Ouverture de la console Utilisateurs et
+ordinateurs Active Directory.</p>
+<p><img src="rapport/cap/c054.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 54 –</strong> Arborescence du domaine avec l'unité
+d'organisation (OU) principale StadiumCompany.</p>
+<p><img src="rapport/cap/c055.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 55 –</strong> Création des OU sous StadiumCompany :
+Groupes, Ordinateurs et Utilisateurs.</p>
+<p><img src="rapport/cap/c056.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 56 –</strong> Erreur : l'OU Equipes a été créée sous
+Groupes au lieu d'Utilisateurs.</p>
+<p><img src="rapport/cap/c057.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 57 –</strong> Propriétés de l'OU Equipes. Pour la
+déplacer : Affichage &gt; Fonctionnalités avancées, onglet Objet,
+décocher la protection contre la suppression, puis Déplacer.</p>
+<p><img src="rapport/cap/c058.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 58 –</strong> Structure en cours : Ordinateurs
+contient Postes et Serveurs, Utilisateurs contient Equipes et IT.</p>
+<p><img src="rapport/cap/c059.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 59 –</strong> Autre erreur : l'OU Administration se
+trouve sous Ordinateurs.</p>
+<p><img src="rapport/cap/c060.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 60 –</strong> Structure corrigée : Administration est
+déplacée sous Utilisateurs, à côté d'Equipes et IT.</p>
+<h1 id="partie-3-neptune1-contrôleur-de-domaine-supplémentaire">Partie 3
+– Neptune1 : contrôleur de domaine supplémentaire</h1>
+<h2 id="généralisation-par-sysprep">3.1 Généralisation par Sysprep</h2>
+<p><img src="rapport/cap/c061.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 61 –</strong> Neptune1 vient d'être cloné depuis le
+modèle Windows Server 2025. Avant tout, il faut le généraliser avec
+Sysprep.</p>
+<p><img src="rapport/cap/c062.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 62 –</strong> Fenêtre Sysprep : mode OOBE et
+Redémarrer sont choisis, mais la case Généraliser n'est pas encore
+cochée. Sans elle, le SID n'est pas changé.</p>
+<p><img src="rapport/cap/c063.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 63 –</strong> Le chemin de sysprep.exe était mal tapé
+(System32 manquant). Le bon chemin :
+C:\Windows\System32\Sysprep\sysprep.exe.</p>
+<p><img src="rapport/cap/c064.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 64 –</strong> Sysprep prêt : OOBE + Généraliser +
+Redémarrer. Il efface le SID, l'identifiant unique de Windows, pour
+éviter un conflit avec Hermes dans le domaine.</p>
+<p><img src="rapport/cap/c065.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 65 –</strong> Après le Sysprep, Windows repose les
+questions du premier démarrage : France, Français, clavier AZERTY.</p>
+<p><img src="rapport/cap/c066.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 66 –</strong> Demande de clé de produit : on
+l'ignore, le TP fonctionne sans activation.</p>
+<p><img src="rapport/cap/c067.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 67 –</strong> Mot de passe du compte Administrateur
+local : Bts2024@ (le @ se fait avec AltGr + à).</p>
+<p><img src="rapport/cap/c068.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 68 –</strong> Neptune1 redémarre comme un Windows
+neuf, avec un nouveau SID.</p>
+<h2 id="nom-et-adresse-ip">3.2 Nom et adresse IP</h2>
+<p><img src="rapport/cap/c069.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 69 –</strong> Neptune1 est renommé. Son adresse est
+encore donnée par DHCP : un serveur doit avoir une adresse fixe.</p>
+<p><img src="rapport/cap/c070.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 70 –</strong> Adresse fixe en place : 172.20.1.3,
+passerelle 172.20.1.1, DNS 172.20.1.2 (Hermes).</p>
+<p><img src="rapport/cap/c071.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 71 –</strong> Le ping de stadiumcompany.local répond
+depuis 172.20.1.2 : Neptune1 trouve le domaine grâce au DNS
+d'Hermes.</p>
+<h2 id="jonction-au-domaine">3.3 Jonction au domaine</h2>
+<p><img src="rapport/cap/c072.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 72 –</strong> Jonction au domaine refusée : « nom
+d'utilisateur ou mot de passe incorrect ».</p>
+<p><img src="rapport/cap/c073.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 73 –</strong> Cause trouvée : le nom complet affiche
+Neptune1.stadiumcompagny.local. La faute de frappe est restée dans le
+suffixe DNS du modèle cloné.</p>
+<p><img src="rapport/cap/c074.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 74 –</strong> Fenêtre Suffixe DNS principal (bouton
+Autres…) avec l'ancienne faute, à remplacer par
+stadiumcompany.local.</p>
+<p><img src="rapport/cap/c075.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 75 –</strong> Nom complet corrigé :
+Neptune1.stadiumcompany.local.</p>
+<p><img src="rapport/cap/c076.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 76 –</strong> La jonction refuse encore : il faut
+écrire le compte sous la forme STADIUMCOMPANY\Administrateur pour qu'il
+soit cherché dans le domaine.</p>
+<p><img src="rapport/cap/c077.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 77 –</strong> Neptune1 a rejoint le domaine. On se
+reconnecte avec le compte du domaine (Autre utilisateur).</p>
+<h2 id="promotion-en-contrôleur-de-domaine">3.4 Promotion en contrôleur
+de domaine</h2>
+<p><img src="rapport/cap/c078.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 78 –</strong> Le rôle Services de domaine Active
+Directory est installé. Le lien « Promouvoir ce serveur en contrôleur de
+domaine » lance la promotion.</p>
+<p><img src="rapport/cap/c079.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 79 –</strong> Promotion, Options DNS :
+l'avertissement sur la délégation est sans effet, car le domaine .local
+n'existe pas sur Internet.</p>
+<p><img src="rapport/cap/c080.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 80 –</strong> Options supplémentaires : la copie de
+l'annuaire se fait depuis Hermes.stadiumcompany.local.</p>
+<p><img src="rapport/cap/c081.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 81 –</strong> Récapitulatif : contrôleur
+supplémentaire, serveur DNS et catalogue global, pas en lecture seule
+(RODC), réplication depuis Hermes.</p>
+<p><img src="rapport/cap/c082.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 82 –</strong> Installation du contrôleur de domaine :
+Neptune1 copie l'annuaire d'Hermes puis redémarre seul.</p>
+<p><img src="rapport/cap/c083.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 83 –</strong> Résultat : « Ce serveur a été
+correctement configuré en tant que contrôleur de domaine ».</p>
+<h2 id="vérification-de-la-réplication">3.5 Vérification de la
+réplication</h2>
+<p><img src="rapport/cap/c084.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 84 –</strong> repadmin /replsummary : 5 échecs sur 5,
+erreur 1908. Neptune1 et Hermes ne communiquent pas, car le profil
+Public bloque le pare-feu.</p>
+<p><img src="rapport/cap/c085.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 85 –</strong> Après Restart-NetAdapter sur les deux
+serveurs, repadmin /syncall /AdeP force la copie : « Synchronisation
+totale effectuée sans erreur ».</p>
+<p><img src="rapport/cap/c086.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 86 –</strong> Une page d'aide s'affiche quand une
+commande repadmin est mal tapée (espace ou barre oblique).</p>
+<p><img src="rapport/cap/c087.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 87 –</strong> repadmin /showrepl : les zones DNS sont
+copiées, mais Schema et Configuration affichent encore un échec
+antérieur à la réparation.</p>
+<p><img src="rapport/cap/c088.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 88 –</strong> De nouveau la page d'aide de repadmin,
+à cause d'une faute de frappe.</p>
+<p><img src="rapport/cap/c089.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 89 –</strong> Après repadmin /syncall /Ade, toutes
+les partitions affichent « a réussi ». La ligne d'erreur en bas n'est
+qu'un historique.</p>
+<h1 id="partie-4-neptune2-troisième-contrôleur-de-domaine">Partie 4 –
+Neptune2 : troisième contrôleur de domaine</h1>
+<h2 id="préparation-et-jonction">4.1 Préparation et jonction</h2>
+<p><img src="rapport/cap/c090.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 90 –</strong> Neptune2 est cloné de la même façon. Le
+chemin de sysprep.exe peut aussi être lancé depuis le Terminal ; la
+fenêtre s'ouvre alors en arrière-plan.</p>
+<p><img src="rapport/cap/c091.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 91 –</strong> Adresse IP de Neptune2 : 172.20.1.4,
+passerelle 172.20.1.1. Il manque encore le DNS, indispensable pour
+trouver le domaine.</p>
+<p><img src="rapport/cap/c092.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 92 –</strong> Le ping de stadiumcompany.local répond
+depuis 172.20.1.3 : c'est Neptune1 qui répond, ce qui prouve qu'il
+fonctionne comme contrôleur de domaine.</p>
+<p><img src="rapport/cap/c093.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 93 –</strong> Le nom complet est correct
+(Neptune2.stadiumcompany.local) : on coche Domaine et on rejoint
+stadiumcompany.local.</p>
+<h2 id="réplication-après-la-promotion">4.2 Réplication après la
+promotion</h2>
+<p><img src="rapport/cap/c094.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 94 –</strong> Après la promotion, repadmin /syncall
+échoue : « le serveur RPC n'est pas disponible ». La commande a été
+lancée trop tôt, et Neptune1 était en profil Public.</p>
+<p><img src="rapport/cap/c095.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 95 –</strong> Sur Neptune1, après Restart-NetAdapter,
+le profil est bien DomainAuthenticated.</p>
+<p><img src="rapport/cap/c096.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 96 –</strong> Sur Neptune2 aussi, le profil est
+DomainAuthenticated : les deux pare-feu laissent passer la
+réplication.</p>
+<p><img src="rapport/cap/c097.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 97 –</strong> repadmin /showrepl : Neptune2 copie
+l'annuaire depuis HERMES et NEPTUNE1, toutes les partitions affichent «
+a réussi ».</p>
+<h1 id="partie-5-ares-le-dns-secondaire">Partie 5 – Ares : le DNS
+secondaire</h1>
+<h2 id="préparation-dares">5.1 Préparation d'Ares</h2>
+<p><img src="rapport/cap/c098.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 98 –</strong> Ares, après clonage et Sysprep : IP
+172.20.1.10, passerelle 172.20.1.1, DNS 172.20.1.2 et 172.20.1.3.</p>
+<p><img src="rapport/cap/c099.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 99 –</strong> Le ping de stadiumcompany.local répond
+depuis Hermes : Ares peut rejoindre le domaine.</p>
+<p><img src="rapport/cap/c100.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 100 –</strong> Ares est membre du domaine
+stadiumcompany.local.</p>
+<p><img src="rapport/cap/c101.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 101 –</strong> Seul le rôle Serveur DNS est installé
+sur Ares : il n'est pas contrôleur de domaine.</p>
+<h2 id="sur-hermes-autoriser-le-transfert-de-zone">5.2 Sur Hermes :
+autoriser le transfert de zone</h2>
+<p><img src="rapport/cap/c102.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 102 –</strong> Sur Hermes, console DNS : la zone
+stadiumcompany.local va être autorisée à être copiée vers Ares.</p>
+<p><img src="rapport/cap/c103.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 103 –</strong> Juste après le démarrage, le menu de
+la zone est grisé : Hermes n'a pas fini de charger ses zones. Il faut
+attendre puis actualiser.</p>
+<p><img src="rapport/cap/c104.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 104 –</strong> Propriétés de la zone
+stadiumcompany.local. L'onglet SOA ne change pas ; on travaille dans
+Serveurs de noms et Transferts de zone.</p>
+<p><img src="rapport/cap/c105.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 105 –</strong> Ajout du serveur de noms
+ares.stadiumcompany.local (172.20.1.10). La croix rouge est normale :
+Ares n'a pas encore de copie de la zone.</p>
+<p><img src="rapport/cap/c106.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 106 –</strong> Ares apparaît dans la liste des
+serveurs de noms avec hermes, neptune1 et neptune2.</p>
+<p><img src="rapport/cap/c107.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 107 –</strong> Transferts de zone autorisés,
+uniquement vers les serveurs listés dans l'onglet Serveurs de noms. «
+Vers n'importe quel serveur » laisserait n'importe qui copier tout le
+réseau.</p>
+<p><img src="rapport/cap/c108.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 108 –</strong> Notifier : Hermes prévient
+automatiquement les serveurs listés dès qu'un nom change, au lieu
+d'attendre l'actualisation toutes les 15 minutes.</p>
+<p><img src="rapport/cap/c109.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 109 –</strong> Sur la zone inversée 1.20.172,
+Notifier était réglé sur « Les serveurs suivants » avec une liste vide.
+Il faut choisir « Les serveurs listés dans l'onglet Serveurs de noms
+».</p>
+<p><img src="rapport/cap/c110.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 110 –</strong> Transferts de zone autorisés sur la
+zone inversée, avec les mêmes réglages que la zone directe. On fait de
+même sur les 4 zones inversées.</p>
+<p><img src="rapport/cap/c111.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 111 –</strong> Serveurs de noms de la zone inversée :
+ares est ajouté ; l'adresse d'hermes s'affiche « Inconnu », ce qui n'est
+pas bloquant.</p>
+<p><img src="rapport/cap/c112.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 112 –</strong> Après résolution, hermes affiche [::1]
+[172.20.1.2]. ::1 est l'adresse « moi-même » en IPv6, inutile pour les
+autres serveurs.</p>
+<p><img src="rapport/cap/c113.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 113 –</strong> Modification de l'enregistrement
+d'hermes : seule l'adresse 172.20.1.2 est gardée (coche verte OK).</p>
+<p><img src="rapport/cap/c114.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 114 –</strong> Message « syntaxe non valide » : une
+case de saisie vide est restée ouverte. Échap pour la fermer.</p>
+<h2 id="sur-ares-création-des-zones-secondaires">5.3 Sur Ares : création
+des zones secondaires</h2>
+<p><img src="rapport/cap/c115.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 115 –</strong> Sur Ares, nouvelle zone secondaire
+stadiumcompany.local. Serveurs maîtres : Hermes (OK) et Neptune1 (croix
+rouge car éteint, il sert de secours).</p>
+<p><img src="rapport/cap/c116.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 116 –</strong> Deux zones directes sur Ares :
+stadiumcompany.local (la copie) et stadiumcompagny.local, créée par
+l'ancienne faute de suffixe, à supprimer.</p>
+<p><img src="rapport/cap/c117.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 117 –</strong> La zone secondaire contient tous les
+enregistrements d'Hermes : serveurs de noms, hermes, neptune1, glpi,
+haproxy… Le transfert de zone fonctionne.</p>
+<p><img src="rapport/cap/c118.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 118 –</strong> Création des zones inversées
+secondaires : on relance l'assistant pour chaque réseau, avec toujours
+Hermes et Neptune1 comme maîtres.</p>
+<p><img src="rapport/cap/c119.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 119 –</strong> Zone inversée 1.20.172 créée en
+secondaire ; une zone 0.20.172 en trop sera supprimée.</p>
+<p><img src="rapport/cap/c120.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 120 –</strong> Les 4 zones inversées secondaires sont
+en place : 1, 2, 3 et 4.20.172.in-addr.arpa.</p>
+<h2 id="redirecteur-et-test-final">5.4 Redirecteur et test final</h2>
+<p><img src="rapport/cap/c121.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 121 –</strong> Redirecteur d'Ares vers 8.8.8.8,
+validé (dns.google) : Ares peut aussi résoudre les noms Internet.</p>
+<p><img src="rapport/cap/c122.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 122 –</strong> Test depuis Hermes avec une faute de
+frappe (sradiumcompany) : Ares ne trouve pas ce nom, ce qui est
+normal.</p>
+<p><img src="rapport/cap/c123.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 123 –</strong> nslookup glpi.stadiumcompany.local
+172.20.1.10 : Ares répond 172.20.1.8. Le DNS secondaire fonctionne.</p>
+<h1 id="partie-6-kratos1-et-kratos2-le-dhcp">Partie 6 – Kratos1 et
+Kratos2 : le DHCP</h1>
+<h2 id="préparation-de-kratos1">6.1 Préparation de Kratos1</h2>
+<p><img src="rapport/cap/c124.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 124 –</strong> Kratos1 après clonage et Sysprep :
+Windows lui a donné un nom au hasard (WIN-…).</p>
+<p><img src="rapport/cap/c125.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 125 –</strong> Kratos1 renommé, avec l'adresse fixe
+172.20.1.5.</p>
+<p><img src="rapport/cap/c126.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 126 –</strong> Le ping de stadiumcompany.local
+renvoie 172.20.1.4 (Neptune2, éteint). Le DNS donne au hasard l'un des
+contrôleurs : ce n'est pas une erreur.</p>
+<p><img src="rapport/cap/c127.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 127 –</strong> Le ping de hermes.stadiumcompany.local
+répond : Kratos1 peut rejoindre le domaine.</p>
+<p><img src="rapport/cap/c127.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 128 –</strong> Même test, réussi.</p>
+<h2 id="problème-du-profil-réseau-public-sur-kratos1">6.2 Problème du
+profil réseau Public sur Kratos1</h2>
+<p><img src="rapport/cap/c128.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 129 –</strong> Kratos1 est dans le domaine, mais le
+pare-feu est en profil « Public ».</p>
+<p><img src="rapport/cap/c129.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 130 –</strong> Le Gestionnaire de serveur affiche
+toujours « Public : Actif ».</p>
+<p><img src="rapport/cap/c130.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 131 –</strong> Get-NetConnectionProfile confirme
+Public. La session est aussi ouverte avec le compte local
+(C:\Users\Administrateur).</p>
+<p><img src="rapport/cap/c131.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 132 –</strong> Reconnexion avec le compte du domaine
+(Administrateur.STADIUMCOMPANY) : le profil reste Public.</p>
+<p><img src="rapport/cap/c132.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 133 –</strong> Le redémarrage du service NlaSvc ne
+change rien.</p>
+<p><img src="rapport/cap/c133.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 134 –</strong> nltest /dsgetdc montre que Kratos1
+trouve bien Hermes (172.20.1.2) comme contrôleur de domaine.</p>
+<p><img src="rapport/cap/c134.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 135 –</strong> Restart-NetAdapter puis
+Get-NetConnectionProfile tapés trop vite : toujours Public.</p>
+<p><img src="rapport/cap/c135.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 136 –</strong> Test-ComputerSecureChannel renvoie
+True : le lien de confiance entre Kratos1 et le domaine est bon.</p>
+<p><img src="rapport/cap/c136.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 137 –</strong> Redémarrage de Kratos1. À l'écran de
+connexion, la touche Verr Maj est active : elle ferait refuser le mot de
+passe.</p>
+<p><img src="rapport/cap/c137.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 138 –</strong> Après redémarrage, le profil est enfin
+DomainAuthenticated : le réseau s'appelle stadiumcompany.local.</p>
+<h2 id="préparation-de-kratos2">6.3 Préparation de Kratos2</h2>
+<p><img src="rapport/cap/c138.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 139 –</strong> Kratos2 préparé de la même façon (IP
+172.20.1.6) : le ping d'Hermes répond.</p>
+<p><img src="rapport/cap/c139.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 140 –</strong> Kratos2 est dans le domaine et en
+DomainAuthenticated, mais la session est encore ouverte avec le compte
+local.</p>
+<p><img src="rapport/cap/c140.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 141 –</strong> Le chemin du dossier utilisateur a été
+tapé comme une commande : le texte rouge n'a aucune conséquence.</p>
+<p><img src="rapport/cap/c141.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 142 –</strong> Écran de connexion : le compte proposé
+est le compte local. Il faut cliquer sur Autre utilisateur.</p>
+<p><img src="rapport/cap/c142.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 143 –</strong> Connexion avec
+STADIUMCOMPANY\Administrateur : le Terminal affiche
+Administrateur.STADIUMCOMPANY.</p>
+<h2 id="installation-et-autorisation-du-rôle-dhcp">6.4 Installation et
+autorisation du rôle DHCP</h2>
+<p><img src="rapport/cap/c143.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 144 –</strong> Rôle Serveur DHCP installé. Le drapeau
+signale une étape restante : autoriser le DHCP dans Active
+Directory.</p>
+<p><img src="rapport/cap/c144.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 145 –</strong> La configuration post-installation
+n'est pas encore faite sur ce serveur.</p>
+<p><img src="rapport/cap/c145.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 146 –</strong> Les notifications ont disparu : la
+configuration DHCP est terminée.</p>
+<p><img src="rapport/cap/c146.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 147 –</strong> « Configuration terminée pour Serveur
+DHCP à KRATOS2 » : le serveur est autorisé dans Active Directory. Un
+DHCP non autorisé ne distribue aucune adresse.</p>
+<p><img src="rapport/cap/c147.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 148 –</strong> Get-DhcpServerInDC liste les deux
+serveurs autorisés : kratos1 (172.20.1.5) et kratos2 (172.20.1.6).</p>
+<h2 id="création-des-étendues">6.5 Création des étendues</h2>
+<p><img src="rapport/cap/c148.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 149 –</strong> Sur Kratos1, assistant Nouvelle
+étendue : nom Equipes, description VLAN 20.</p>
+<p><img src="rapport/cap/c149.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 150 –</strong> Écran Exclusions : rien à saisir, la
+plage ne contient aucune adresse réservée.</p>
+<p><img src="rapport/cap/c150.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 151 –</strong> Durée du bail : 8 jours pour des
+postes fixes. Le Wifi aura 1 jour.</p>
+<p><img src="rapport/cap/c151.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 152 –</strong> On configure tout de suite les options
+DHCP : passerelle et serveurs DNS donnés aux postes.</p>
+<p><img src="rapport/cap/c152.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 153 –</strong> Routeur (passerelle) de l'étendue
+Equipes : 172.20.2.1, l'adresse de pfSense dans ce réseau.</p>
+<p><img src="rapport/cap/c153.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 154 –</strong> Serveurs DNS donnés aux postes :
+172.20.1.2 et 172.20.1.3, il manque encore 172.20.1.10 (Ares).</p>
+<p><img src="rapport/cap/c154.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 155 –</strong> L'étendue [172.20.2.0] Equipes est
+créée et active (pas de flèche rouge).</p>
+<p><img src="rapport/cap/c155.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 156 –</strong> Erreur évitée : la plage de l'étendue
+Admin a été tapée dans les exclusions. Ajoutée, elle aurait empêché
+toute distribution d'adresses.</p>
+<p><img src="rapport/cap/c156.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 157 –</strong> Les exclusions sont vidées avant de
+continuer.</p>
+<p><img src="rapport/cap/c157.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 158 –</strong> Routeur de l'étendue Admin :
+172.20.1.1.</p>
+<p><img src="rapport/cap/c158.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 159 –</strong> DNS de l'étendue Admin : Hermes et
+Neptune1, Ares est ensuite ajouté.</p>
+<p><img src="rapport/cap/c159.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 160 –</strong> Les 3 étendues sont créées : Admin
+(172.20.1.110 à .130), Equipes (172.20.2.2 à .10) et Wifi (172.20.3.10 à
+.100).</p>
+<h2 id="basculement-entre-kratos1-et-kratos2">6.6 Basculement entre
+Kratos1 et Kratos2</h2>
+<p><img src="rapport/cap/c160.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 161 –</strong> Console DHCP de Kratos1 avec les 3
+étendues, avant la configuration du basculement.</p>
+<p><img src="rapport/cap/c161.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 162 –</strong> Clic droit sur IPv4 &gt; Configurer un
+basculement : on choisit le serveur partenaire.</p>
+<p><img src="rapport/cap/c162.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 163 –</strong> Liste des serveurs DHCP autorisés : on
+choisit kratos2.stadiumcompany.local.</p>
+<p><img src="rapport/cap/c163.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 164 –</strong> Relation de basculement : équilibrage
+de charge 50 % / 50 %, délai MCLT d'1 heure, secret partagé Bts2024@
+pour authentifier les échanges.</p>
+<p><img src="rapport/cap/c164.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 165 –</strong> Sur Kratos2, les 3 étendues sont
+apparues automatiquement : le basculement les a copiées.</p>
+<h2 id="pfsense-dhcp-coupé-et-relais-dhcp">6.7 pfSense : DHCP coupé et
+relais DHCP</h2>
+<p><img src="rapport/cap/c165.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 166 –</strong> Sur pfSense, l'erreur HTTP_REFERER
+apparaît quand on arrive depuis la page MSN d'Edge. Il suffit de taper
+https://172.20.1.1 dans la barre d'adresse.</p>
+<p><img src="rapport/cap/c166.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 167 –</strong> Tableau de bord de pfSense. Si la
+fenêtre est étroite, le menu est caché dans le bouton ☰.</p>
+<p><img src="rapport/cap/c167.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 168 –</strong> Services &gt; DHCP Server, onglet
+ADMIN : la case Enable est décochée. pfSense ne doit plus distribuer
+d'adresses, Kratos s'en charge.</p>
+<p><img src="rapport/cap/c168.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 169 –</strong> Les onglets EQUIPES, WIFI et DMZ sont
+aussi décochés, puis on clique sur Apply Changes.</p>
+<p><img src="rapport/cap/c169.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 170 –</strong> Page DHCPv6 Relay ouverte par erreur :
+c'est pour l'IPv6. Le TP utilise DHCP Relay (IPv4).</p>
+<p><img src="rapport/cap/c170.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 171 –</strong> Services &gt; DHCP Relay : relais
+activé. Seule EQUIPES est sélectionnée pour l'instant.</p>
+<p><img src="rapport/cap/c171.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 172 –</strong> EQUIPES et WIFI sont sélectionnées
+avec Ctrl + clic. ADMIN n'est pas cochée : Kratos y est déjà et entend
+les demandes directement.</p>
+<p><img src="rapport/cap/c172.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 173 –</strong> Serveurs amont du relais : 172.20.1.5
+(Kratos1) et 172.20.1.6 (Kratos2).</p>
+<p><img src="rapport/cap/c173.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 174 –</strong> Relais DHCP enregistré : pfSense
+transmet désormais à Kratos les demandes d'adresse des réseaux Equipes
+et Wifi.</p>
+<h1 id="partie-7-incident-panne-et-reconstruction-de-kratos1">Partie 7 –
+Incident : panne et reconstruction de Kratos1</h1>
+<h2 id="le-disque-de-kratos1-est-endommagé">7.1 Le disque de Kratos1 est
+endommagé</h2>
+<p><img src="rapport/cap/c174.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 175 –</strong> Au démarrage, Kratos1 affiche « Le
+disque virtuel spécifié doit être réparé ». Cause probable : PC éteint
+alors que la VM tournait.</p>
+<p><img src="rapport/cap/c175.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 176 –</strong> Réparation depuis l'invite de
+commandes du PC : vmware-vdiskmanager n'est pas dans Program Files
+(x86).</p>
+<p><img src="rapport/cap/c176.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 177 –</strong> La commande de réparation est lancée
+depuis C:\Program Files\VMware\VMware Workstation.</p>
+<p><img src="rapport/cap/c177.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 178 –</strong> La même erreur revient : le disque
+n'est pas réparable.</p>
+<p><img src="rapport/cap/c178.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 179 –</strong> Dernier essai : revenir à l'instantané
+(VM &gt; Snapshot). Il échoue aussi, Kratos1 doit être recréé.</p>
+<h2 id="sur-kratos2-suppression-de-lancien-basculement">7.2 Sur Kratos2
+: suppression de l'ancien basculement</h2>
+<p><img src="rapport/cap/c179.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 180 –</strong> Sur Kratos2, console DHCP : on
+supprime le lien avec l'ancien Kratos1.</p>
+<p><img src="rapport/cap/c180.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 181 –</strong> Onglet Basculement : état « Perte du
+contact avec le partenaire ». Kratos2 distribue seul les adresses, c'est
+le rôle du basculement.</p>
+<p><img src="rapport/cap/c181.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 182 –</strong> Confirmation de la suppression : les
+étendues seront retirées du partenaire mort, pas de Kratos2.</p>
+<p><img src="rapport/cap/c182.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 183 –</strong> Windows ne joint pas Kratos1 et
+propose de continuer : la suppression se fait côté Kratos2.</p>
+<p><img src="rapport/cap/c183.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 184 –</strong> « Supprimer toutes les configurations
+de basculement de ce serveur : Réussite ». Les échecs concernent
+seulement Kratos1.</p>
+<p><img src="rapport/cap/c184.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 185 –</strong> Kratos2 garde ses 3 étendues, et la
+liste de basculement est vide.</p>
+<h2 id="reconstruction-de-kratos1">7.3 Reconstruction de Kratos1</h2>
+<p><img src="rapport/cap/c185.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 186 –</strong> Le nouveau Kratos1, cloné dans un
+dossier neuf, affiche Récupération au premier démarrage. Un simple
+redémarrage suffit.</p>
+<p><img src="rapport/cap/c186.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 187 –</strong> Avant la jonction au domaine, seul le
+compte local Administrateur existe.</p>
+<p><img src="rapport/cap/c187.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 188 –</strong> Nouveau Kratos1 prêt : nom Kratos1,
+domaine stadiumcompany.local, IP 172.20.1.5, pare-feu en profil
+Domaine.</p>
+<p><img src="rapport/cap/c188.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 189 –</strong> Rôle DHCP installé et autorisé sur le
+nouveau Kratos1. Les étendues ne sont pas recréées à la main.</p>
+<p><img src="rapport/cap/c189.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 190 –</strong> Sur Kratos2, nouveau basculement vers
+Kratos1. Il faut cocher « Ce serveur DHCP autorisé » pour pouvoir
+choisir dans la liste.</p>
+<p><img src="rapport/cap/c190.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 191 –</strong> « Réussite de la configuration du
+basculement » : les étendues sont copiées de Kratos2 vers le nouveau
+Kratos1.</p>
+<p><img src="rapport/cap/c191.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 192 –</strong> Le nouveau Kratos1 possède les 3
+étendues. La panne est réparée sans perte de configuration.</p>
+<h2 id="vérification-de-kratos2">7.4 Vérification de Kratos2</h2>
+<p><img src="rapport/cap/c192.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 193 –</strong> Kratos2 : domaine, IP 172.20.1.6,
+pare-feu en profil Domaine.</p>
+<p><img src="rapport/cap/c193.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 194 –</strong> Détails de la VM Kratos2 : aucune
+ligne Snapshot, l'instantané reste à prendre.</p>
+<h1 id="partie-8-la-pki-acr-et-acs">Partie 8 – La PKI : ACR et ACS</h1>
+<h2 id="préparation-dacs">8.1 Préparation d'ACS</h2>
+<p><img src="rapport/cap/c194.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 195 –</strong> ACS (autorité subordonnée) cloné :
+Sysprep en cours de généralisation. L'attente est normale.</p>
+<p><img src="rapport/cap/c195.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 196 –</strong> ACS a son IP 172.20.1.13 : le ping
+d'Hermes répond, même avant d'être dans le domaine.</p>
+<p><img src="rapport/cap/c196.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 197 –</strong> ACS est dans le domaine
+(DomainAuthenticated), mais la session est encore celle du compte
+local.</p>
+<p><img src="rapport/cap/c197.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 198 –</strong> Reconnecté avec le compte du domaine :
+indispensable pour créer plus tard une autorité d'entreprise.</p>
+<p><img src="rapport/cap/c198.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 199 –</strong> Création du dossier C:\PKI sur ACS :
+la « boîte aux lettres » où ACR déposera son certificat et sa liste de
+révocation.</p>
+<h2 id="préparation-dacr-et-installation-du-rôle">8.2 Préparation d'ACR
+et installation du rôle</h2>
+<p><img src="rapport/cap/c199.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 200 –</strong> ACR (autorité racine) : nom ACR, IP
+172.20.1.12, reste en WORKGROUP. Le profil Public est normal ici, ACR
+est volontairement hors domaine.</p>
+<p><img src="rapport/cap/c200.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 201 –</strong> Get-WindowsFeature ADCS* : seul le
+service « Autorité de certification » est installé, comme prévu.</p>
+<p><img src="rapport/cap/c201.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 202 –</strong> Le rôle est installé ; le drapeau
+propose de configurer les services de certificats.</p>
+<h2 id="configuration-de-lautorité-racine">8.3 Configuration de
+l'autorité racine</h2>
+<p><img src="rapport/cap/c202.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 203 –</strong> Chiffrement de l'autorité racine : RSA
+et SHA256 ; la longueur de clé passe de 2048 à 4096 bits, la plus solide
+pour une racine valable 10 ans.</p>
+<p><img src="rapport/cap/c203.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 204 –</strong> Windows propose le nom
+stadiumcompany-ACR-CA.</p>
+<p><img src="rapport/cap/c204.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 205 –</strong> Nom commun retenu :
+stadiumcompany-ACR, suffixe vide. Ce nom sera écrit dans tous les
+certificats.</p>
+<p><img src="rapport/cap/c205.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 206 –</strong> Emplacement de la base de données des
+certificats : valeurs par défaut. C'est le registre des certificats
+signés par ACR.</p>
+<h2 id="extensions-cdp-et-aia">8.4 Extensions CDP et AIA</h2>
+<p><img src="rapport/cap/c206.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 207 –</strong> Propriétés d'ACR, onglet Extensions,
+CDP : la ligne ldap:// est décochée (ACR n'est pas dans le domaine), de
+même que file:// et l'ancienne ligne http://.</p>
+<p><img src="rapport/cap/c207.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 208 –</strong> Ajout d'une adresse CDP : les
+variables sont insérées avec la liste Variable et le bouton Insérer,
+pour éviter les fautes.</p>
+<p><img src="rapport/cap/c208.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 209 –</strong> Adresse CDP complète :
+http://acs.stadiumcompany.local/CertEnroll/ suivie du nom de l'autorité
+et de .crl. La liste de révocation sera publiée par ACS.</p>
+<p><img src="rapport/cap/c209.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 210 –</strong> Ligne CDP ajoutée avec « Inclure dans
+l'extension CDP des certificats émis » cochée.</p>
+<p><img src="rapport/cap/c210.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 211 –</strong> Ajout de l'adresse AIA : début avec
+&lt;Nom du serveur DNS&gt;.</p>
+<p><img src="rapport/cap/c211.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 212 –</strong> Adresse AIA complète :
+…/CertEnroll/&lt;Nom du serveur
+DNS&gt;_&lt;NomAutoritéCertification&gt;&lt;NomCertificat&gt;.crt, comme
+le vrai nom du fichier certificat.</p>
+<p><img src="rapport/cap/c212.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 213 –</strong> Ligne AIA ajoutée : seule la case «
+Inclure dans l'extension AIA » est cochée. Les adresses pointent vers
+ACS car ACR sera éteinte.</p>
+<h2 id="réglages-de-durée-en-ligne-de-commande">8.5 Réglages de durée en
+ligne de commande</h2>
+<p><img src="rapport/cap/c213.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 214 –</strong> Réglages en ligne de commande : «
+certuil » mal orthographié, la commande n'existe pas (c'est
+certutil).</p>
+<p><img src="rapport/cap/c214.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 215 –</strong> certutil -setreg CA\DSConfigDN : ACR
+connaît maintenant le nom du domaine pour les adresses des
+certificats.</p>
+<p><img src="rapport/cap/c215.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 216 –</strong> Guillemet en trop après CRLPeriod :
+PowerShell attend la suite (invite &gt;&gt;). Ctrl+C pour annuler.</p>
+<p><img src="rapport/cap/c216.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 217 –</strong> CRLPeriod = Weeks : la liste de
+révocation est valable 52 semaines, ACR n'aura besoin d'être rallumée
+qu'une fois par an.</p>
+<p><img src="rapport/cap/c217.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 218 –</strong> Échec sur ValidityPeriodUnits "Years"
+(mauvais paramètre). Restart-Service certsvc et certutil -crl
+réussissent : la liste de révocation est générée.</p>
+<p><img src="rapport/cap/c218.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 219 –</strong> ValidityPeriod = Years : les
+certificats signés par ACR, comme celui d'ACS, dureront 5 ans.</p>
+<h2 id="copie-des-fichiers-dacr-vers-acs">8.6 Copie des fichiers d'ACR
+vers ACS</h2>
+<p><img src="rapport/cap/c219.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 220 –</strong> Recherche des fichiers d'ACR : faute
+dans le chemin (CertSvr au lieu de CertSrv) et Entrée non validée.</p>
+<p><img src="rapport/cap/c220.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 221 –</strong> Accès refusé à \\172.20.1.13\c$\PKI :
+ACR n'arrive pas à joindre le partage d'ACS.</p>
+<p><img src="rapport/cap/c221.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 222 –</strong> Le ping vers ACS ne répond pas : le
+pare-feu d'un serveur membre bloque le ping et le partage de
+fichiers.</p>
+<p><img src="rapport/cap/c222.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 223 –</strong> Sur ACS, commande mal tapée
+(Enable-Net-FirewallRule) et nom du groupe incomplet.</p>
+<p><img src="rapport/cap/c223.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 224 –</strong> Commande corrigée, mais le groupe «
+Partage de fichiers et d'imprimantes » est introuvable à cause de
+l'apostrophe.</p>
+<p><img src="rapport/cap/c224.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 225 –</strong> Version qui ne dépend pas de la langue
+: Enable-NetFirewallRule -Group "@FirewallAPI.dll,-28502". Aucune erreur
+: le partage et le ping sont ouverts.</p>
+<p><img src="rapport/cap/c225.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 226 –</strong> Depuis ACR, le ping vers ACS répond
+maintenant.</p>
+<p><img src="rapport/cap/c226.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 227 –</strong> Le dossier PKI d'ACS est ouvert depuis
+ACR par le réseau : la boîte aux lettres est accessible.</p>
+<p><img src="rapport/cap/c227.jpg" loading="lazy" alt="Capture d'écran du TP"></p>
+<p><strong>Capture 228 –</strong> Les 2 fichiers d'ACR sont dans C:\PKI
+d'ACS : le certificat racine (.crt) et la liste de révocation (.crl).
+Prochaine étape : les publier dans Active Directory.</p>
+</main>
+</body></html>

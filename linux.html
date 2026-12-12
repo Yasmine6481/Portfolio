@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TP · Audit des permissions Linux</title>
+<style>
+body{margin:0;font-family:Inter,Arial,sans-serif;background:#f7f9fc;color:#1f2937;line-height:1.6}
+header{background:linear-gradient(135deg,#1e4fa3,#2e8b57);color:#fff;padding:22px 24px;border-bottom:5px solid #f2c811}
+header h1{margin:0;font-size:1.25rem} header p{margin:.3rem 0 0;opacity:.9;font-size:.9rem}
+main{max-width:880px;margin:0 auto;padding:20px 16px 40px}
+h2{color:#14305f;font-size:1.05rem;margin:2rem 0 .6rem;padding-left:.7rem;border-left:4px solid #f2c811}
+p{margin:.5rem 0}
+p:has(img){background:#fff;border:1px solid #dbe6f5;border-radius:12px;padding:8px;box-shadow:0 6px 18px rgba(20,48,95,.06);margin-top:1.6rem}
+img{display:block;width:100%;height:auto;border-radius:6px}
+.concl{background:#e6f4ec;border-left:4px solid #2e8b57;border-radius:8px;padding:.7rem 1rem;margin-top:1.4rem}
+</style></head><body>
+<header><h1>TP · Audit des permissions Linux</h1><p>Fichier salaires.csv : du mauvais réglage -rw-rw-rw- au bon réglage -rw-r----- · chmod, chown, groupes, moindre privilège</p></header>
+<main>
+<p><img src="linux/image2.png" alt="Capture du terminal" loading="lazy"></p>
+<h2>Image 1 – Créer le groupe et les utilisateurs</h2>
+<p>On crée un groupe nommé « rh » avec sudo groupadd rh, puis trois
+comptes : alice, bob et charlie avec sudo useradd -m. L'option -m crée
+aussi leur dossier personnel.</p>
+<p>sudo lance la commande avec les droits administrateur : c'est pour ça
+que le mot de passe est demandé (rien ne s'affiche pendant la saisie,
+c'est normal).</p>
+<p>sudo usermod -aG rh bob ajoute Bob au groupe rh. La commande groups
+bob le confirme : « bob : bob rh ».</p>
+<p>Les lignes « commande introuvable » sont des fautes de frappe sans
+conséquence : rien n'a été modifié.</p>
+<p><img src="linux/image4.png" alt="Capture du terminal" loading="lazy"></p>
+<h2>Image 2 – Créer le dossier et le fichier des salaires</h2>
+<p>sudo mkdir -p /srv/paie crée le dossier qui contiendra le
+fichier.</p>
+<p>echo écrit une ligne de texte et sudo tee l'enregistre dans le
+fichier. Avec tee -a, la ligne est ajoutée à la fin sans effacer le
+reste.</p>
+<p>Attention : à cause de fautes de frappe dans le nom (salaire.csv au
+lieu de salaires.csv, puis « saa »), plusieurs fichiers ont été créés
+ici. C'est corrigé plus loin (image 5).</p>
+<p><img src="linux/image1.png" alt="Capture du terminal" loading="lazy"></p>
+<h2>Image 3 – Donner le fichier à Alice et au groupe rh</h2>
+<p>sudo chown alice:rh change le propriétaire du fichier (alice) et son
+groupe (rh) en une seule commande.</p>
+<p>ls -l affiche les droits. Ici « -rw-r--r-- » sont les droits par
+défaut : Alice peut lire et modifier, tous les autres peuvent lire.</p>
+<p><img src="linux/image7.png" alt="Capture du terminal" loading="lazy"></p>
+<h2>Image 4 – Reproduire l'erreur : tout le monde a tous les droits</h2>
+<p>sudo chmod 666 donne lecture + écriture à tout le monde. Chaque
+chiffre vaut 6 = 4 (lecture r) + 2 (écriture w), pour le propriétaire,
+le groupe et les autres.</p>
+<p>ls -l affiche « -rw-rw-rw- » : n'importe quel utilisateur peut lire
+ou modifier les salaires. C'est la mauvaise configuration que le TP doit
+corriger.</p>
+<p><img src="linux/image3.png" alt="Capture du terminal" loading="lazy"></p>
+<h2>Image 5 – Corriger les fautes de frappe et repartir proprement</h2>
+<p>sudo rm supprime les fichiers créés par erreur. Les deux premiers
+essais échouent car il manque un espace entre rm et le chemin ; le
+troisième est correct.</p>
+<p>On recrée ensuite le bon fichier salaires.csv avec ses 3 lignes, on
+le donne à alice:rh et on remet chmod 666.</p>
+<p>Résultat de ls -l /srv/paie : un seul fichier, salaires.csv, en «
+-rw-rw-rw- ».</p>
+<p><img src="linux/image6.png" alt="Capture du terminal" loading="lazy"></p>
+<h2>Image 6 – Appliquer les bons droits et les tester</h2>
+<p>sudo chmod 640 applique les droits justes : 6 = Alice lit et modifie,
+4 = le groupe rh lit seulement, 0 = les autres n'ont aucun accès. ls -l
+affiche « -rw-r----- ».</p>
+<p>sudo -u nom lance une commande à la place d'un autre utilisateur,
+pour tester ses droits.</p>
+<p>Lecture avec cat : Alice et Bob voient le contenu, Charlie reçoit «
+Permission non accordée ».</p>
+<p>Écriture avec &gt;&gt; : seule Alice peut ajouter une ligne (pas de
+message = réussi). Bob et Charlie reçoivent « Permission denied ».</p>
+<p><img src="linux/image5.png" alt="Capture du terminal" loading="lazy"></p>
+<h2>Image 7 – Vérifier le fichier et protéger le dossier</h2>
+<p>sudo cat affiche le fichier : la ligne « Bernard,2700 » ajoutée par
+Alice est bien là, et rien n'a été ajouté par Bob ni Charlie.</p>
+<p>On protège aussi le dossier : sudo chmod 750 /srv/paie. ls -ld (le «
+d » affiche le dossier lui-même) montre « drwxr-x--- » : d = dossier,
+Alice a tous les droits, le groupe rh peut lister et entrer, les autres
+n'ont rien.</p>
+<p>Test : Bob voit le contenu du dossier, Charlie ne peut même pas
+l'ouvrir.</p>
+<p class="concl"><strong>Conclusion :</strong> chaque utilisateur a exactement les droits dont il a
+besoin, pas un de plus. C'est le principe du moindre privilège.</p>
+
+</main></body></html>
